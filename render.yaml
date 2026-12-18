@@ -1,0 +1,71 @@
+# Render Blueprint for Nebula Data Plus v1.31.0.
+# Create it with: New + > Blueprint > pick this repository. Render asks for every value marked "sync: false".
+# Confirm the plan names below in your Render dashboard before applying; Render renames plans from time to time.
+# Do the first deploy as staging with Paystack TEST keys and NOTIFY_MODE=sandbox (see RENDER-DEPLOYMENT.md).
+databases:
+  - name: nebula-db
+    region: frankfurt          # closest Render region to Ghana. The web service MUST be in the same region.
+    plan: basic-256mb
+    databaseName: nebula
+    user: nebula
+
+services:
+  - type: web
+    name: nebula-data-plus
+    runtime: node
+    region: frankfurt          # same region as the database
+    plan: starter              # a paid plan: free instances go to sleep, and the first customer would wait
+    branch: main
+    buildCommand: npm ci
+    startCommand: npm run start:prod   # runs "prisma migrate deploy" and then the server
+    healthCheckPath: /api/health       # returns 503 if the database is unreachable, so a bad deploy is never switched on
+    autoDeploy: false                  # you decide when a new version goes live
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nebula-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_ORIGIN
+        sync: false              # the service's HTTPS address, no trailing slash
+      - key: ADMIN_EMAIL
+        sync: false              # the one Super Admin
+      - key: ADMIN_PASSWORD_HASH
+        sync: false              # an argon2 hash, never the password (see RENDER-DEPLOYMENT.md section 4)
+      - key: SECRETS_ENCRYPTION_KEY
+        sync: false              # 64 hex characters; back it up
+      - key: PAYSTACK_PUBLIC_KEY
+        sync: false              # TEST key for staging
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      - key: NOTIFY_MODE
+        value: sandbox
+      - key: NOTIFY_SANDBOX_API_KEY
+        sync: false
+      - key: ACTIVE_DATA_SUPPLIER
+        value: primary
+      # Abnormal-activity detection: money moved by an Admin at or above these amounts waits for the Super Admin.
+      - key: ANOMALY_REVIEW_AMOUNT
+        value: "100"
+      - key: ANOMALY_HARD_AMOUNT
+        value: "200"
+      - key: ANOMALY_DAILY_LIMIT
+        value: "500"
+      # Financial approval threshold: an Admin's credit, refund or reward payout of this many GH₵ or more always needs the Super Admin.
+      - key: FINANCIAL_APPROVAL_THRESHOLD
+        value: "50"
+      # Rate limits for sign-in, sign-up, password reset, two-factor, purchases, wallet and admin actions are counted in the database,
+      # so they survive restarts and hold across servers. "memory" would count per server only.
+      - key: RATE_LIMIT_STORE
+        value: database
+      # Content-Security-Policy starts in report-only mode: violations are logged (see Money trail > Protection status), nothing is blocked.
+      # After a clean checkout and a Paystack test payment, change this to "enforce".
+      - key: CSP_MODE
+        value: report-only

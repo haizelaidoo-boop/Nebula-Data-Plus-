@@ -1,0 +1,48 @@
+{
+  "name": "nebula-data-plus",
+  "version": "1.31.0",
+  "private": true,
+  "description": "Nebula Data Plus: data bundle sales, financial management, business alerts and reporting",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "audit": "npm audit",
+    "audit:fix": "npm audit fix",
+    "prisma:generate": "prisma generate",
+    "prisma:validate": "prisma validate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:deploy": "prisma migrate deploy",
+    "prisma:studio": "prisma studio",
+    "postinstall": "prisma generate",
+    "start:prod": "prisma migrate deploy && node server.js",
+    "check": "node scripts/check-syntax.mjs && node scripts/check-frontend.mjs",
+    "test": "node --test test/*.test.js test/browser/*.test.js",
+    "admin:mfa-reset": "node scripts/admin-mfa.js reset",
+    "admin:mfa-unlock": "node scripts/admin-mfa.js unlock",
+    "notify:sync": "node scripts/sync-notify-packages.js",
+    "gigpilot:sync": "node scripts/sync-gigpilot-packages.js",
+    "smoke": "node scripts/staging-smoke.mjs",
+    "money:check": "node scripts/money-integrity.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@prisma/client": "6.16.2",
+    "argon2": "0.41.1",
+    "compression": "1.8.2",
+    "cookie-parser": "1.4.7",
+    "dotenv": "16.4.7",
+    "express": "4.22.3",
+    "express-rate-limit": "7.5.0",
+    "helmet": "8.0.0",
+    "jsonwebtoken": "9.0.3",
+    "prisma": "6.16.2",
+    "qrcode": "1.5.4",
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  }
+}
